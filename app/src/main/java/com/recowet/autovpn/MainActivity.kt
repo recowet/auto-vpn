@@ -22,7 +22,7 @@ class MainActivity:Activity(){
  private fun flag(s:String,k:String,d:Boolean){root.addView(Switch(this).apply{text=s;isChecked=prefs.getBoolean(k,d);setOnCheckedChangeListener{_,v->prefs.edit().putBoolean(k,v).apply()}})}
  private fun apps()=packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),0).distinctBy{it.activityInfo.packageName}.filter{it.activityInfo.packageName!=packageName}.sortedBy{it.loadLabel(packageManager).toString().lowercase()}
  private fun selected()=prefs.getStringSet("apps",AutoService.defaults)?:AutoService.defaults
- override fun onCreate(b:Bundle?){super.onCreate(b);window.setDecorFitsSystemWindows(false);home()}
+ override fun onCreate(b:Bundle?){super.onCreate(b);if(Build.VERSION.SDK_INT>=30)window.setDecorFitsSystemWindows(false);home()}
  override fun onResume(){super.onResume();if(!picking)home()}
  private fun home(){picking=false;screen();label("Auto VPN • 0.2.0")
  val allowed=AutoService.hasUsage(this)
@@ -46,7 +46,7 @@ class MainActivity:Activity(){
  private fun picker(){picking=true;screen();label("Выбор приложений");val draft=selected().toMutableSet();val all=apps()
  button("Сохранить"){prefs.edit().putStringSet("apps",draft.toSet()).apply();home()}
  button("Отмена"){home()}
- val search=EditText(this).apply{hint="Поиск по названию";singleLine=true};root.addView(search)
+ val search=EditText(this).apply{hint="Поиск по названию";setSingleLine(true)};root.addView(search)
  val count=TextView(this);root.addView(count)
  val list=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL};root.addView(list)
  fun render(q:String){list.removeAllViews();count.text="Выбрано: "+draft.size;for(a in all){val name=a.loadLabel(packageManager).toString();val p=a.activityInfo.packageName;if(!name.contains(q.trim(),true))continue;list.addView(CheckBox(this).apply{text=name;isChecked=p in draft;setOnCheckedChangeListener{_,v->if(v)draft.add(p)else draft.remove(p);count.text="Выбрано: "+draft.size}})}}
